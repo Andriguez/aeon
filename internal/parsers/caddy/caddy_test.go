@@ -59,12 +59,12 @@ func TestParseFailure(t *testing.T) {
 		name    string
 		line    string
 		wantErr error
-		check   func(*event.Event) string
+		check   func(event.Event) string
 	}{
 		{
 			name: "missing user agent still passes",
 			line: strings.Replace(validLine, `"user_agent":"curl/8.5.0"`, "", 1),
-			check: func(ev *event.Event) string {
+			check: func(ev event.Event) string {
 				if ev.HTTP.UserAgent != "" {
 					return "Expected empty user agent"
 				}
@@ -74,7 +74,7 @@ func TestParseFailure(t *testing.T) {
 		{
 			name: "no query string still passes",
 			line: strings.Replace(validLine, "/.env?debug=1", "/.env", 1),
-			check: func(ev *event.Event) string {
+			check: func(ev event.Event) string {
 				if ev.HTTP.Query != "" {
 					return "Expected empty query string"
 				}
@@ -84,7 +84,7 @@ func TestParseFailure(t *testing.T) {
 		{
 			name: "falls back to remote_ip if client_ip is missing",
 			line: strings.Replace(validLine, `"client_ip": "127.0.0.1"`, "", 1),
-			check: func(ev *event.Event) string {
+			check: func(ev event.Event) string {
 				if ev.ClientIP != "127.0.0.1" {
 					return "Expected client IP to fall back to remote IP"
 				}
@@ -94,7 +94,7 @@ func TestParseFailure(t *testing.T) {
 		{
 			name: "oversized user agent is truncated, not rejected",
 			line: strings.Replace(validLine, "curl/8.5.0", strings.Repeat("a", 101), 1),
-			check: func(ev *event.Event) string {
+			check: func(ev event.Event) string {
 				if len(ev.HTTP.UserAgent) != event.MaxUserAgentLength {
 					return "Expected user agent to be truncated"
 				}
@@ -107,7 +107,7 @@ func TestParseFailure(t *testing.T) {
 		{
 			name:    "missing method",
 			line:    strings.Replace(validLine, `"method":"GET"`, "", 1),
-			wantErr: caddy.ErrMissingMethod,
+			wantErr: event.ErrMissingMethod,
 		},
 		{
 			name:    "missing status",
@@ -136,7 +136,7 @@ func TestParseFailure(t *testing.T) {
 			}
 			if tt.check != nil {
 				if problem := tt.check(ev); problem != "" {
-					t.Errorf(problem)
+					t.Error(problem)
 				}
 			}
 		})
