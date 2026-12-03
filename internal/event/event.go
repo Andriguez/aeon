@@ -44,10 +44,12 @@ var (
 
 type HTTP struct {
 	Method    string `json:"method"`
-	Path      string `json:"path"`
 	Host      string `json:"host"`
 	Status    int    `json:"status"`
 	Query     string `json:"query,omitempty"`
+	Path      string `json:"path"`
+	RawQuery  string `json:"raw_query,omitempty"`
+	RawPath   string `json:"raw_path"`
 	UserAgent string `json:"user_agent"`
 	BytesOut  int64  `json:"bytes_out"`
 }
@@ -123,6 +125,8 @@ func (h *HTTP) validate() []error {
 	errs = append(errs, checkLength("http.host", h.Host, MaxHostLength)...)
 	errs = append(errs, checkLength("http.path", h.Path, MaxPathLength)...)
 	errs = append(errs, checkLength("http.query", h.Query, MaxQueryLength)...)
+	errs = append(errs, checkLength("http.raw_path", h.RawPath, MaxPathLength)...)
+	errs = append(errs, checkLength("http.raw_query", h.RawQuery, MaxQueryLength)...)
 	errs = append(errs, checkLength("http.user_agent", h.UserAgent, MaxUserAgentLength)...)
 	return errs
 
