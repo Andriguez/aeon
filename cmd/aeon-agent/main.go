@@ -41,7 +41,7 @@ func main() {
 }
 
 func run(path string, out io.Writer, logSource string) error {
-	f, err := os.Open(path)
+	f, err := os.Open(path) // #nosec G304 -- operator controlled path (no path traversal danger)
 	if err != nil {
 		return fmt.Errorf("open log: %w", err)
 	}
